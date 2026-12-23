@@ -1,6 +1,6 @@
 # Olist marketplace operations and voice of customer
 
-This case study connects 99,092 orders, R$13.54 million in merchandise value, and 14,254 classifiable review comments to delivery performance and customer issues from January 2017 through August 2018. [Editable dashboard project](../powerbi/olist_ops_voc_bi.pbip) · [Release QA status](../qa_and_validation/pre_release_qa_checklist.md)
+This case study connects 99,092 orders, R$13.54 million in merchandise value, and 14,254 classifiable review comments to delivery performance and customer issues from January 2017 through August 2018. [Download the Power BI report (23.4 MB)](https://github.com/dotan915/olist-operations-voc-bi/releases/download/v1.0.0/olist_ops_voc_bi.pbix) · [Editable dashboard project](../powerbi/olist_ops_voc_bi.pbip) · [Release QA status](../qa_and_validation/pre_release_qa_checklist.md)
 
 | Audience | Decision | Report page |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ The current pipeline passed **65 dbt data tests**. Power BI matched PostgreSQL f
 | DeepSeek V4 Pro with Prompt v2 | 95.33% | 93.40% |
 | Gemini 4 Hydrogen with batch Prompt v2 | 98.00% | 97.16% |
 
-These scores use the same 150 saved reference labels. Prompt v2 added examples for shipment absence, missing line items, and product mismatch. The full-history classification export contains **14,375** eligible orders, and `ai_response_model` records the provider or model responsible for each result. [Error analysis and model provenance](ai_error_analysis.md)
+Scores measure agreement with the same 150 AI-assisted reference labels. The sample lacked independent human adjudication, and Prompt v2 was refined using V1 errors from this sample. Prompt v2 added examples for shipment absence, missing line items, and product mismatch. The full-history classification export contains **14,375** eligible orders, and `ai_response_model` records the provider or model responsible for each result. [Error analysis and model provenance](ai_error_analysis.md)
 
 The dataset covers historical Brazilian orders from 2016 to 2018. The 3.12% observed repeat-purchase rate and available shipment and review data make operations a better fit than LTV analysis. The scenario uses an assumed commission, since the source contains no platform take rate or margin data. [Data dictionary](data_dictionary.md) · [Metric dictionary](metric_dictionary.md)
 

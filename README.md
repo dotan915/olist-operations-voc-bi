@@ -1,16 +1,54 @@
 # Olist Marketplace Operations, Delivery SLA & Voice of Customer
 
-This project uses the public Olist Brazilian marketplace dataset to track sales, delivery performance, and customer issues. The source data spans 2016–2018. The default reporting window is January 2017 through August 2018, inclusive.
+This Power BI case study tracks **99,092 orders**, **R$13.54M GMV**, and **14,254 AI-classified reviews** to identify where delivery performance broke down and which teams should address recurring complaints. The reporting window is January 2017 through August 2018.
 
-[Watch the 90-second demo](docs/olist_demo_90s.mp4) · [Read the case study](docs/portfolio_draft.md)
+[Download the Power BI report (23.4 MB)](https://github.com/dotan915/olist-operations-voc-bi/releases/download/v1.0.0/olist_ops_voc_bi.pbix) · [90-second demo](docs/olist_demo_90s.mp4) · [Full case study](docs/case_study.md)
 
 ## Dashboard preview
 
-[![Executive Overview dashboard showing R$13.54M GMV, 96,211 delivered orders, and 93.2% on-time delivery](powerbi/screenshots/executive_overview.png)](powerbi/screenshots/executive_overview.png)
+[![Executive Overview dashboard with marketplace GMV and delivery SLA](powerbi/screenshots/executive_overview.png)](powerbi/screenshots/executive_overview.png)
 
-[Operations and What-if](powerbi/screenshots/operations_sla_what_if.png) · [Voice of Customer](powerbi/screenshots/ai_voice_of_customer.png) · [Vietnamese subtitles](docs/olist_demo_90s.vi.srt) · [Data dictionary](docs/data_dictionary.md) · [Metric dictionary](docs/metric_dictionary.md)
+<p>
+  <a href="powerbi/screenshots/operations_sla_what_if.png"><img src="powerbi/screenshots/operations_sla_what_if.png" width="49%" alt="Operations, seller SLA, and the delivery improvement simulator"></a>
+  <a href="powerbi/screenshots/ai_voice_of_customer.png"><img src="powerbi/screenshots/ai_voice_of_customer.png" width="49%" alt="Voice of Customer dashboard with complaint categories and review details"></a>
+</p>
 
-Data source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This case study adapts the dataset for the dashboard, reference sample, and metrics.
+[Operations and What-if](powerbi/screenshots/operations_sla_what_if.png) · [Voice of Customer](powerbi/screenshots/ai_voice_of_customer.png) · [Vietnamese subtitles](docs/olist_demo_90s.vi.srt)
+
+## Key findings
+
+- **Prioritize Rio de Janeiro and São Paulo after the March SLA breach.** March 2018 on-time delivery fell to **81.04%** against a **92%** target. RJ and SP accounted for **578 of 1,328 late deliveries (43.52%)**. Pilot changes to handoff and transit in RJ, where **34.49%** of deliveries with valid dates were late.
+- **Test whether fewer late deliveries improve ratings.** Among rated deliveries with valid dates, **62.42%** of late orders received 1–2 stars versus **9.25%** of on-time orders. A scenario with 20% fewer late orders and a 12% assumed take rate estimates **R$11,389.25** in protected marketplace revenue. Validate the estimate with a comparable control group.
+- **Separate carrier and fulfillment issues in bed, bath, and table.** Of **1,628 classified reviews** in the category, **487** concerned delivery delays, **465** concerned wrong or missing items, and **413** concerned product quality or listing mismatches. Track carrier and warehouse interventions separately.
+- **Capture a structured reason for low ratings.** The classifier covered all **14,254** eligible text reviews. Another **8,238** retained 1–3 star reviews had no text. Test a short reason menu to measure how much coverage it adds.
+
+[Evidence queries](sql_profiling/02_portfolio_evidence.sql) · [Full case study](docs/case_study.md)
+
+## Data traps and how the model handles them
+
+| Data issue | Observed evidence | Design response |
+| --- | --- | --- |
+| Item-to-payment fan-out | R$617,471.64 phantom GMV, up 4.543% at full-history grain | Aggregate items and payments separately before joining at order grain. |
+| Geolocation duplication | 1,000,163 rows over 19,015 ZIP prefixes | Reduce geolocation to one row per prefix before enriching dimensions. |
+| Duplicate review associations | 547 orders have multiple reviews | Retain the latest review per order and use `order_id` for AI enrichment. |
+| Category gaps | 610 products lack a category and two categories lack translations | Normalize missing and translated categories in staging. |
+| Partial boundary months | Four orders in September 2016 and 16 in September 2018 | Default comparative analysis to the complete-month window. |
+| SLA milestone anomalies | Eight delivered orders have missing or invalid customer delivery data | Validate timestamps and make the ambiguous bucket explicit. |
+
+**65 dbt data tests passed.** All **24 Power BI KPI comparisons** matched PostgreSQL across three reporting scopes. [dbt lineage](powerbi/screenshots/dbt_dag.png) · [Star schema](powerbi/screenshots/star_schema.png) · [Reconciliation](qa_and_validation/reconciliation_report.md) · [Release QA evidence](qa_and_validation/pre_release_qa_checklist.md)
+
+## AI evaluation
+
+| Classification approach | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Portuguese regex baseline | 50.67% | 44.85% |
+| DeepSeek V4 Pro with Prompt v1 | 92.00% | 90.15% |
+| DeepSeek V4 Pro with Prompt v2 | 95.33% | 93.40% |
+| Gemini 4 Hydrogen with batch Prompt v2 | 98.00% | 97.16% |
+
+Scores measure agreement with the same 150 AI-assisted reference labels. The sample lacked independent human adjudication, and Prompt v2 was refined using V1 errors from this sample. [Error analysis and model provenance](docs/ai_error_analysis.md)
+
+Data source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This case study adapts the dataset for the dashboard, reference sample, and metrics. [Data dictionary](docs/data_dictionary.md) · [Metric dictionary](docs/metric_dictionary.md)
 
 ## Local setup
 

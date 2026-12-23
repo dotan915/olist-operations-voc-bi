@@ -24,7 +24,7 @@ from psycopg2.extras import execute_values
 from pydantic import Field, ValidationError
 
 from review_classifier import Classification, MODEL, PROMPT_V2, PrimaryLabel, Usage, complete_json, open_client
-from groq_batch import GROQ_MODEL, GROQ_MODELS, complete_batch, open_groq_client
+from archive.groq_batch import GROQ_MODEL, GROQ_MODELS, complete_batch, open_groq_client
 
 FOLDER = Path(__file__).resolve().parent
 ROOT = FOLDER.parent

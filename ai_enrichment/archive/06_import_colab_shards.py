@@ -6,16 +6,18 @@ from contextlib import closing
 import csv
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import zipfile
 
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
-from review_classifier import Usage
-
-FOLDER = Path(__file__).resolve().parent
+FOLDER = Path(__file__).resolve().parents[1]
 ROOT = FOLDER.parent
+sys.path.insert(0, str(FOLDER))
+
+from review_classifier import Usage
 
 _spec = importlib.util.spec_from_file_location("batch_enrich", FOLDER / "04_batch_enrich_reviews.py")
 batch_enrich = importlib.util.module_from_spec(_spec)

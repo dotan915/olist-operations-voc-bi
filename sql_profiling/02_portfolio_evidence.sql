@@ -1,4 +1,4 @@
--- Evidence for the operational findings in docs/portfolio_draft.md.
+-- Evidence for the operational findings in docs/case_study.md.
 with reporting_orders as (
     select *
     from marts.fact_orders
