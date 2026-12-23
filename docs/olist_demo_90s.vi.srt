@@ -1,0 +1,65 @@
+1
+00:00:00,340 --> 00:00:06,869
+Báo cáo Olist theo dõi 99.092 đơn hàng, với tổng giá
+trị hàng hóa 13,54 triệu real.
+
+2
+00:00:07,109 --> 00:00:13,302
+Từ tháng 1/2017 đến tháng 8/2018, tỷ lệ giao đúng hạn
+là 93,21%.
+
+3
+00:00:14,340 --> 00:00:18,655
+Tháng 3/2018, tỷ lệ giao đúng hạn giảm xuống 81,04%.
+
+4
+00:00:18,895 --> 00:00:23,305
+Rio de Janeiro và São Paulo chiếm khoảng 43% số đơn
+giao trễ có ngày giao hợp lệ.
+
+5
+00:00:24,340 --> 00:00:30,922
+Khoảng 62% đơn giao trễ nhận 1–2 sao, so với khoảng 9%
+đơn giao đúng hạn trong nhóm có đánh giá.
+
+6
+00:00:31,162 --> 00:00:35,295
+Góc nhìn nhà bán giúp ưu tiên các nhà bán có lượng đơn
+lớn và tỷ lệ bàn giao trễ cao.
+
+7
+00:00:36,340 --> 00:00:39,714
+Nếu chuyển một nửa số đơn giao trễ thành giao đúng hạn
+thì sao?
+
+8
+00:00:39,954 --> 00:00:46,957
+Với take rate giả định 12%, mô phỏng ước tính doanh
+thu nền tảng được bảo vệ khoảng 28 nghìn real.
+
+9
+00:00:49,340 --> 00:00:57,601
+Mô hình đã phân loại hơn 14.000 nhận xét tiếng Bồ Đào
+Nha. Nhóm đồ giường, phòng tắm và bàn ăn có 487 nhận
+xét được gắn nhãn giao trễ.
+
+10
+00:00:57,841 --> 00:01:04,297
+Có thêm 465 nhận xét về giao sai hoặc thiếu hàng, giúp
+đội vận chuyển và đội xử lý đơn xác định vấn đề riêng.
+
+11
+00:01:05,340 --> 00:01:12,933
+Tách bảng cấp đơn và cấp dòng hàng giúp tránh đếm
+trùng. Join thẳng dòng hàng với thanh toán làm GMV
+tăng sai 4,54%.
+
+12
+00:01:13,173 --> 00:01:19,298
+Trên 150 nhận xét tham chiếu, DeepSeek với prompt
+phiên bản 2 đạt Macro-F1 93,40%.
+
+13
+00:01:20,340 --> 00:01:28,713
+Cả 24 phép đối chiếu KPI giữa Power BI và PostgreSQL
+đều khớp. Cả 65 bài kiểm thử dữ liệu dbt đều đạt.

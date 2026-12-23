@@ -1,0 +1,26 @@
+# Credentials and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.postgres/
+__pycache__/
+*.py[cod]
+
+# Input data and local outputs
+data/raw/
+ai_enrichment/ground_truth_150_raw.csv
+ai_enrichment/outputs/
+*.log
+
+# dbt build artifacts
+target/
+dbt_packages/
+.user.yml
+
+# Power BI model cache
+.pbi/
+*.pbix.autosave
+*.pbix
+powerbi/snapshot/

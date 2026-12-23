@@ -1,0 +1,141 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Daily calendar from September 2016 through December 2018."
+    columns:
+      - name: date_key
+        data_tests: [not_null, unique]
+      - name: full_date
+        data_tests: [not_null, unique]
+
+  - name: dim_product
+    description: "One row per product with Portuguese and English category names."
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: category_name_en
+        data_tests: [not_null]
+
+  - name: dim_seller
+    description: "One row per seller, enriched with ZIP-level coordinates and Brazil region."
+    columns:
+      - name: seller_id
+        data_tests: [not_null, unique]
+
+  - name: dim_customer
+    description: "One row per customer_unique_id with the latest known purchase address."
+    columns:
+      - name: customer_unique_id
+        data_tests: [not_null, unique]
+
+  - name: fact_orders
+    description: "One row per order, including orders without items, payments, reviews, or classifications."
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_unique_id
+      - name: order_purchase_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: root_cause_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_issue_root_cause')
+                field: root_cause_key
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["approved","canceled","created","delivered","invoiced","processing","shipped","unavailable"]
+      - name: delay_bucket
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["On-Time","1-3 Days Late","4-7 Days Late","8-14 Days Late",">14 Days Late","Not Delivered"]
+      - name: ai_response_model
+        description: "Exact model identifier that produced the AI classification, or not_classified."
+        data_tests: [not_null]
+
+  - name: fact_order_items
+    description: "One row per order line, with seller dispatch and freight metrics."
+    columns:
+      - name: order_item_sk
+        data_tests: [not_null, unique]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_id
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_unique_id
+      - name: order_purchase_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["approved","canceled","created","delivered","invoiced","processing","shipped","unavailable"]
+
+seeds:
+  - name: dim_issue_root_cause
+    description: "Seven complaint categories and a shared status for orders without AI classification."
+    columns:
+      - name: root_cause_key
+        data_tests: [not_null, unique]
+
+  - name: monthly_targets
+    description: "One benchmark row per complete reporting month. GMV uses the preceding complete month's observed GMV."
+    columns:
+      - name: year_month
+        data_tests: [not_null, unique]
+      - name: target_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: target_gmv
+        data_tests: [not_null]

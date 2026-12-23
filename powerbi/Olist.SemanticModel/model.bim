@@ -1,0 +1,1181 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "OlistSourceMode",
+        "expression": "\"Snapshot\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "8c27a60a-1c07-45d0-b311-b02d5a08110e"
+      },
+      {
+        "name": "OlistPostgreSQLServer",
+        "expression": "\"127.0.0.1:55432\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "19e84e63-feeb-4772-a2a1-7a6b62f3f712"
+      },
+      {
+        "name": "OlistDatabase",
+        "expression": "\"olist_bi\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "ac93c2ae-72a2-4064-84ee-4764d05c355c"
+      },
+      {
+        "name": "OlistSnapshotDirectory",
+        "expression": "\"C:\\olist\\powerbi\\snapshot\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "ea8fd7b8-ee32-4715-bf76-21f9f32469d1"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "fact_orders_dim_date",
+        "fromColumn": "order_purchase_date_key",
+        "fromTable": "fact_orders",
+        "toColumn": "date_key",
+        "toTable": "dim_date"
+      },
+      {
+        "name": "fact_orders_dim_customer",
+        "fromColumn": "customer_unique_id",
+        "fromTable": "fact_orders",
+        "toColumn": "customer_unique_id",
+        "toTable": "dim_customer"
+      },
+      {
+        "name": "fact_orders_dim_issue_root_cause",
+        "fromColumn": "root_cause_key",
+        "fromTable": "fact_orders",
+        "toColumn": "root_cause_key",
+        "toTable": "dim_issue_root_cause"
+      },
+      {
+        "name": "fact_order_items_dim_date",
+        "fromColumn": "order_purchase_date_key",
+        "fromTable": "fact_order_items",
+        "toColumn": "date_key",
+        "toTable": "dim_date"
+      },
+      {
+        "name": "fact_order_items_dim_customer",
+        "fromColumn": "customer_unique_id",
+        "fromTable": "fact_order_items",
+        "toColumn": "customer_unique_id",
+        "toTable": "dim_customer"
+      },
+      {
+        "name": "fact_order_items_dim_product",
+        "fromColumn": "product_id",
+        "fromTable": "fact_order_items",
+        "toColumn": "product_id",
+        "toTable": "dim_product"
+      },
+      {
+        "name": "fact_order_items_dim_seller",
+        "fromColumn": "seller_id",
+        "fromTable": "fact_order_items",
+        "toColumn": "seller_id",
+        "toTable": "dim_seller"
+      },
+      {
+        "name": "fact_monthly_targets_dim_date",
+        "fromColumn": "target_date_key",
+        "fromTable": "fact_monthly_targets",
+        "toColumn": "date_key",
+        "toTable": "dim_date"
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "dim_date",
+        "columns": [
+          {
+            "name": "date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "3312a8a8-6f0b-43fe-aa54-a41d80c77f45",
+            "sourceColumn": "date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "full_date",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd",
+            "isKey": true,
+            "lineageTag": "fec89049-97a2-4a93-b860-121b696f1c65",
+            "sourceColumn": "full_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year_month",
+            "dataType": "string",
+            "lineageTag": "e29312cc-bcf0-40b8-bc75-8a09701ca76d",
+            "sourceColumn": "year_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_complete_analysis_window",
+            "dataType": "boolean",
+            "lineageTag": "c265c04e-dafe-434e-9690-44b47ea4e245",
+            "sourceColumn": "is_complete_analysis_window",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "592d56df-17a8-4848-9f4f-deae6de589b4",
+        "partitions": [
+          {
+            "name": "dim_date",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"dim_date\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\dim_date.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"date_key\", \"full_date\", \"year_month\", \"is_complete_analysis_window\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {{\"is_complete_analysis_window\", each if _ = \"t\" then true else if _ = \"f\" then false else _, type any}}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"date_key\", Int64.Type}, {\"full_date\", type date}, {\"year_month\", type text}, {\"is_complete_analysis_window\", type logical}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_customer",
+        "columns": [
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "lineageTag": "b0bb3fbb-84e6-42ee-9ff5-d7063a920ccd",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_region",
+            "dataType": "string",
+            "lineageTag": "f1dc9472-5561-440e-84b9-80f4aa249425",
+            "sourceColumn": "customer_region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_state",
+            "dataType": "string",
+            "lineageTag": "0164a7be-4437-4f39-bd38-77ba633ac6fc",
+            "sourceColumn": "customer_state",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "7b387a54-1725-4fca-8de5-df1131f30747",
+        "partitions": [
+          {
+            "name": "dim_customer",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"dim_customer\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\dim_customer.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"customer_unique_id\", \"customer_region\", \"customer_state\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"customer_unique_id\", type text}, {\"customer_region\", type text}, {\"customer_state\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_product",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "lineageTag": "0d3f9a97-0063-41ad-887a-135fc087d8d9",
+            "sourceColumn": "product_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category_name_en",
+            "dataType": "string",
+            "lineageTag": "15c8225f-0433-4cd6-a70a-bb872e6783fa",
+            "sourceColumn": "category_name_en",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "0ef0caae-421e-4db0-accc-07e32daed429",
+        "partitions": [
+          {
+            "name": "dim_product",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"dim_product\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\dim_product.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"product_id\", \"category_name_en\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"product_id\", type text}, {\"category_name_en\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_seller",
+        "columns": [
+          {
+            "name": "seller_id",
+            "dataType": "string",
+            "lineageTag": "832e0da2-d042-4fe7-842f-b485ae8f7750",
+            "sourceColumn": "seller_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_state",
+            "dataType": "string",
+            "lineageTag": "383ef677-e3b3-4305-880a-ea285cb309bf",
+            "sourceColumn": "seller_state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_region",
+            "dataType": "string",
+            "lineageTag": "2360ce25-dca5-4802-9be8-d3aeac5347a9",
+            "sourceColumn": "seller_region",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "34034c44-eeb6-4b96-89cb-4c92cf684245",
+        "partitions": [
+          {
+            "name": "dim_seller",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"dim_seller\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\dim_seller.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"seller_id\", \"seller_state\", \"seller_region\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"seller_id\", type text}, {\"seller_state\", type text}, {\"seller_region\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_issue_root_cause",
+        "columns": [
+          {
+            "name": "root_cause_key",
+            "dataType": "string",
+            "lineageTag": "45299fd3-801d-49c6-9dc2-5c8f373c2224",
+            "sourceColumn": "root_cause_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "root_cause_label",
+            "dataType": "string",
+            "lineageTag": "d0be2cd8-73d3-44b9-9cac-72723b5a45d7",
+            "sourceColumn": "root_cause_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "owner_department",
+            "dataType": "string",
+            "lineageTag": "b0393495-7e49-489c-9e8a-82b9f0f4fdd7",
+            "sourceColumn": "owner_department",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Cause",
+            "dataType": "string",
+            "lineageTag": "19f05d41-25a3-4b6f-9f94-867d551fa3a7",
+            "sourceColumn": "Cause",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "1418fbce-cdf5-4d4e-aec9-09fe8b3fb986",
+        "partitions": [
+          {
+            "name": "dim_issue_root_cause",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"dim_issue_root_cause\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\dim_issue_root_cause.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"root_cause_key\", \"root_cause_label\", \"owner_department\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"root_cause_key\", type text}, {\"root_cause_label\", type text}, {\"owner_department\", type text}}, \"en-US\"),",
+                "    Labeled = Table.AddColumn(Typed, \"Cause\", each Record.FieldOrDefault([delivery_delay=\"Delivery delay\", wrong_or_missing_item=\"Wrong/missing\", damaged_or_packaging=\"Damage/packaging\", product_quality_mismatch=\"Quality mismatch\", cancellation_or_refund=\"Cancel/refund\", seller_or_cs_issue=\"Seller/support\", other_or_generic_negative=\"Other negative\"], [root_cause_key], [root_cause_label]), type text)",
+                "in",
+                "    Labeled"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "fact_monthly_targets",
+        "columns": [
+          {
+            "name": "target_date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "66d2b456-9879-496f-b0d1-19e90f887289",
+            "sourceColumn": "target_date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "target_gmv",
+            "dataType": "decimal",
+            "lineageTag": "eedd8aec-af23-48d4-8699-1ea137feea18",
+            "sourceColumn": "target_gmv",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "target_on_time_rate",
+            "dataType": "double",
+            "lineageTag": "e9cf4a87-28f7-4766-ac60-344623318ece",
+            "sourceColumn": "target_on_time_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "target_avg_rating",
+            "dataType": "double",
+            "lineageTag": "36aca98b-2e0c-4474-b7b6-8d01d1f8f4a4",
+            "sourceColumn": "target_avg_rating",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "3453c784-32d5-4128-a2c8-8a42e5672820",
+        "partitions": [
+          {
+            "name": "fact_monthly_targets",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"fact_monthly_targets\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\fact_monthly_targets.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"target_date_key\", \"target_gmv\", \"target_on_time_rate\", \"target_avg_rating\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"target_date_key\", Int64.Type}, {\"target_gmv\", Currency.Type}, {\"target_on_time_rate\", type number}, {\"target_avg_rating\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "fact_orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "lineageTag": "285fd816-d5b9-4904-97fc-51b0bd42e28d",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "lineageTag": "be8fb5e0-7b81-486e-a423-b98db5158477",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_purchase_date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "8b9ceda7-8da9-4c5d-9df9-ce8c994058b8",
+            "sourceColumn": "order_purchase_date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "root_cause_key",
+            "dataType": "string",
+            "lineageTag": "59dc078d-140b-4f35-9195-c32f22adf6ad",
+            "sourceColumn": "root_cause_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "lineageTag": "05c86bc9-0ffc-404d-b5c3-39ac6bd0aeba",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "total_item_value",
+            "dataType": "decimal",
+            "lineageTag": "50e059e5-e6ca-4438-86e8-894b7ffc3d42",
+            "sourceColumn": "total_item_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "total_freight_value",
+            "dataType": "decimal",
+            "lineageTag": "c73545d0-4628-44cf-9097-356a5eda64ee",
+            "sourceColumn": "total_freight_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "approval_hours",
+            "dataType": "double",
+            "lineageTag": "0b38a344-0d8d-40f0-9a3b-7118972e2823",
+            "sourceColumn": "approval_hours",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_handover_days",
+            "dataType": "double",
+            "lineageTag": "911a451a-59f0-4e25-a945-52cc0c00b904",
+            "sourceColumn": "seller_handover_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "carrier_transit_days",
+            "dataType": "double",
+            "lineageTag": "20c7815a-4507-46db-ae78-9dffe556b2ca",
+            "sourceColumn": "carrier_transit_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_days",
+            "dataType": "int64",
+            "lineageTag": "bad92a0b-d211-4c7f-905a-996ef11d6dca",
+            "sourceColumn": "delay_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_bucket",
+            "dataType": "string",
+            "lineageTag": "b62662c2-3a32-4e13-87bb-cef966adaee4",
+            "sortByColumn": "delay_bucket_rank",
+            "sourceColumn": "delay_bucket",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_late_delivery",
+            "dataType": "boolean",
+            "lineageTag": "41885ac2-1aae-445f-a2a0-1c1687e53dce",
+            "sourceColumn": "is_late_delivery",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "review_score",
+            "dataType": "int64",
+            "lineageTag": "d809de35-5402-4194-8710-c80077f03a57",
+            "sourceColumn": "review_score",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "has_review_comment",
+            "dataType": "boolean",
+            "lineageTag": "7d32e2a4-ea08-4302-af7d-c05b35f196e1",
+            "sourceColumn": "has_review_comment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_low_rating",
+            "dataType": "boolean",
+            "lineageTag": "aba4d788-f66d-4282-9c3c-6bf14e39adf7",
+            "sourceColumn": "is_low_rating",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "review_comment_message",
+            "dataType": "string",
+            "lineageTag": "fe69d35a-07d3-42f6-ac38-e0ccf59e2911",
+            "sourceColumn": "review_comment_message",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ai_short_summary",
+            "dataType": "string",
+            "lineageTag": "d80e8eb0-75a7-47eb-8e6f-8232c35af0d1",
+            "sourceColumn": "ai_short_summary",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ai_response_model",
+            "dataType": "string",
+            "lineageTag": "2f7cbd73-ae2c-4213-b64d-a5aa5d25cf90",
+            "sourceColumn": "ai_response_model",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ai_severity_score",
+            "dataType": "int64",
+            "lineageTag": "f7d04a2c-34e6-4352-9d29-a48f57235305",
+            "sourceColumn": "ai_severity_score",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ai_sentiment",
+            "dataType": "string",
+            "lineageTag": "c2897d70-8a76-4dec-9615-ceadc67739c1",
+            "sourceColumn": "ai_sentiment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_bucket_rank",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "ea960d5a-f248-4509-b64b-11905539aa1c",
+            "sourceColumn": "delay_bucket_rank"
+          }
+        ],
+        "lineageTag": "050df2d3-ad81-4945-8143-33bd903dd27e",
+        "partitions": [
+          {
+            "name": "fact_orders",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"fact_orders\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\fact_orders.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"order_id\", \"customer_unique_id\", \"order_purchase_date_key\", \"root_cause_key\", \"order_status\", \"total_item_value\", \"total_freight_value\", \"approval_hours\", \"seller_handover_days\", \"carrier_transit_days\", \"delay_days\", \"delay_bucket\", \"is_late_delivery\", \"review_score\", \"has_review_comment\", \"is_low_rating\", \"review_comment_message\", \"ai_short_summary\", \"ai_response_model\", \"ai_severity_score\", \"ai_sentiment\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {{\"is_late_delivery\", each if _ = \"t\" then true else if _ = \"f\" then false else _, type any}, {\"has_review_comment\", each if _ = \"t\" then true else if _ = \"f\" then false else _, type any}, {\"is_low_rating\", each if _ = \"t\" then true else if _ = \"f\" then false else _, type any}}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"order_id\", type text}, {\"customer_unique_id\", type text}, {\"order_purchase_date_key\", Int64.Type}, {\"root_cause_key\", type text}, {\"order_status\", type text}, {\"total_item_value\", Currency.Type}, {\"total_freight_value\", Currency.Type}, {\"approval_hours\", type number}, {\"seller_handover_days\", type number}, {\"carrier_transit_days\", type number}, {\"delay_days\", Int64.Type}, {\"delay_bucket\", type text}, {\"is_late_delivery\", type logical}, {\"review_score\", Int64.Type}, {\"has_review_comment\", type logical}, {\"is_low_rating\", type logical}, {\"review_comment_message\", type text}, {\"ai_short_summary\", type text}, {\"ai_response_model\", type text}, {\"ai_severity_score\", Int64.Type}, {\"ai_sentiment\", type text}}, \"en-US\"),",
+                "    Ranked = Table.AddColumn(Typed, \"delay_bucket_rank\", each List.PositionOf({\"On-Time\", \"1-3 Days Late\", \"4-7 Days Late\", \"8-14 Days Late\", \">14 Days Late\", \"Not Delivered\"}, [delay_bucket]), Int64.Type)",
+                "in",
+                "    Ranked"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "fact_order_items",
+        "columns": [
+          {
+            "name": "order_item_sk",
+            "dataType": "string",
+            "lineageTag": "b4c7511c-474d-47e4-afa3-950a33c54eb4",
+            "sourceColumn": "order_item_sk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "lineageTag": "ab96f86e-e787-474e-9884-f0d0c6a7914b",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_purchase_date_key",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "bd30a065-5ed3-4cb3-82df-4618cb210c23",
+            "sourceColumn": "order_purchase_date_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "lineageTag": "5d451a05-8081-45cf-a8a5-76641efa8e42",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "lineageTag": "4c802ec2-a3db-42f7-8ca7-af50b6d22f91",
+            "sourceColumn": "product_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_id",
+            "dataType": "string",
+            "lineageTag": "d12d3b53-8e3d-4e88-94b2-26ebd5e85ee4",
+            "sourceColumn": "seller_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "price",
+            "dataType": "decimal",
+            "lineageTag": "4b5ec020-ccc8-4f90-8abe-84d7dbc14617",
+            "sourceColumn": "price",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "freight_value",
+            "dataType": "decimal",
+            "lineageTag": "b693a632-67be-4c89-8152-22447d8aee2d",
+            "sourceColumn": "freight_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_seller_late_dispatch",
+            "dataType": "boolean",
+            "lineageTag": "67f8b8f3-0dcb-4506-ac67-583649f28506",
+            "sourceColumn": "is_seller_late_dispatch",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "959e3dab-b577-430a-9a5d-d7a1cbae2c17",
+        "partitions": [
+          {
+            "name": "fact_order_items",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = if OlistSourceMode = \"PostgreSQL\" then",
+                "        PostgreSQL.Database(OlistPostgreSQLServer, OlistDatabase){[Schema=\"marts\",Item=\"fact_order_items\"]}[Data]",
+                "    else",
+                "        Table.PromoteHeaders(Csv.Document(File.Contents(OlistSnapshotDirectory & \"\\fact_order_items.csv\"),",
+                "            [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),",
+                "    Columns = Table.SelectColumns(Source, {\"order_item_sk\", \"order_id\", \"order_purchase_date_key\", \"customer_unique_id\", \"product_id\", \"seller_id\", \"price\", \"freight_value\", \"is_seller_late_dispatch\"}),",
+                "    Booleans = Table.TransformColumns(Columns, {{\"is_seller_late_dispatch\", each if _ = \"t\" then true else if _ = \"f\" then false else _, type any}}),",
+                "    Typed = Table.TransformColumnTypes(Booleans, {{\"order_item_sk\", type text}, {\"order_id\", type text}, {\"order_purchase_date_key\", Int64.Type}, {\"customer_unique_id\", type text}, {\"product_id\", type text}, {\"seller_id\", type text}, {\"price\", Currency.Type}, {\"freight_value\", Currency.Type}, {\"is_seller_late_dispatch\", type logical}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Late Reduction %",
+        "annotations": [
+          {
+            "name": "PBI_IsParameterTable",
+            "value": "1"
+          }
+        ],
+        "columns": [
+          {
+            "name": "Percent",
+            "dataType": "decimal",
+            "formatString": "0%",
+            "isNameInferred": false,
+            "lineageTag": "54ec0562-01c4-4117-8c83-0c5ae2503c14",
+            "sourceColumn": "[Value]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          }
+        ],
+        "lineageTag": "c4b0df83-77aa-4e1a-94b5-2ced76eee2b0",
+        "partitions": [
+          {
+            "name": "Late Reduction %",
+            "mode": "import",
+            "source": {
+              "expression": "GENERATESERIES(CURRENCY(0 / 100), CURRENCY(50 / 100), CURRENCY(5 / 100))",
+              "type": "calculated"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Assumed Take-Rate %",
+        "annotations": [
+          {
+            "name": "PBI_IsParameterTable",
+            "value": "1"
+          }
+        ],
+        "columns": [
+          {
+            "name": "Percent",
+            "dataType": "decimal",
+            "formatString": "0%",
+            "isNameInferred": false,
+            "lineageTag": "e30ee33c-2dce-484e-8c48-87b2261f908b",
+            "sourceColumn": "[Value]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          }
+        ],
+        "lineageTag": "c8614cfc-f2d9-4864-bbf4-f92b1faeb23f",
+        "partitions": [
+          {
+            "name": "Assumed Take-Rate %",
+            "mode": "import",
+            "source": {
+              "expression": "GENERATESERIES(CURRENCY(8 / 100), CURRENCY(20 / 100), CURRENCY(1 / 100))",
+              "type": "calculated"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Delivery Stage",
+        "columns": [
+          {
+            "name": "Stage",
+            "dataType": "string",
+            "lineageTag": "8c5cc9a4-f1ba-4916-bb32-fa1e495eca78",
+            "sortByColumn": "Sequence",
+            "sourceColumn": "Stage"
+          },
+          {
+            "name": "Sequence",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "3e266aac-a4b9-4c35-b266-e02c0ca18a40",
+            "sourceColumn": "Sequence"
+          }
+        ],
+        "lineageTag": "04e68d1d-bff6-4334-8087-d80ea946a0c3",
+        "partitions": [
+          {
+            "name": "Delivery Stage",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [Stage=text, Sequence=Int64.Type], {{\"Approval\",1},{\"Seller handover\",2},{\"Carrier transit\",3}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "_Measures",
+        "columns": [
+          {
+            "name": "Anchor",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "3e294ade-0dab-431c-bfa2-643c4875b349",
+            "sourceColumn": "Anchor"
+          }
+        ],
+        "lineageTag": "c8f50463-52fe-4d2d-abf5-b346e91e2e34",
+        "measures": [
+          {
+            "name": "GMV",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "COALESCE(IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(SUM(fact_order_items[price]), KEEPFILTERS(TREATAS(VALUES(fact_orders[order_id]), fact_order_items[order_id]))), SUM(fact_orders[total_item_value])), 0)",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "17459a74-b25a-4373-ba06-55e8ff47538d"
+          },
+          {
+            "name": "Total Freight",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "COALESCE(IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(SUM(fact_order_items[freight_value]), KEEPFILTERS(TREATAS(VALUES(fact_orders[order_id]), fact_order_items[order_id]))), SUM(fact_orders[total_freight_value])), 0)",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "09bbded3-343c-4dc9-8205-a79920bedbae"
+          },
+          {
+            "name": "Total Orders",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "COALESCE(IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), KEEPFILTERS(TREATAS(VALUES(fact_order_items[order_id]), fact_orders[order_id]))), DISTINCTCOUNT(fact_orders[order_id])), 0)",
+            "formatString": "#,0",
+            "lineageTag": "da42f83a-f867-4edf-9deb-31e41ba087b5"
+          },
+          {
+            "name": "Delivered Orders",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "CALCULATE([Total Orders], KEEPFILTERS(fact_orders[order_status] = \"delivered\"))",
+            "formatString": "#,0",
+            "lineageTag": "ee1e7c79-1cbc-45a9-9362-cba5cf23061e"
+          },
+          {
+            "name": "AOV",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "DIVIDE([GMV], [Total Orders], 0)",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "bf0fb734-7056-405d-9dee-99e293ba6bbd"
+          },
+          {
+            "name": "GMV MoM %",
+            "displayFolder": "01. Sales & Growth",
+            "expression": [
+              "VAR LatestMonth = MAX(dim_date[year_month])",
+              "VAR CurrentValue = CALCULATE([GMV], REMOVEFILTERS(dim_date), dim_date[year_month] = LatestMonth)",
+              "VAR PriorDates = CALCULATETABLE(DATEADD(dim_date[full_date], -1, MONTH), REMOVEFILTERS(dim_date), dim_date[year_month] = LatestMonth)",
+              "VAR PriorValue = CALCULATE([GMV], REMOVEFILTERS(dim_date), PriorDates)",
+              "RETURN DIVIDE(CurrentValue - PriorValue, PriorValue, 0)"
+            ],
+            "formatString": "0.0%",
+            "lineageTag": "65c0261d-2846-40d8-9d66-f30009f27f02"
+          },
+          {
+            "name": "Target GMV",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "SUM(fact_monthly_targets[target_gmv])",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "647fde8d-a656-4024-bd1e-9c142e0d4ff4"
+          },
+          {
+            "name": "GMV vs Target %",
+            "displayFolder": "01. Sales & Growth",
+            "expression": "IF(ISFILTERED(dim_customer) || ISFILTERED(dim_product) || ISFILTERED(dim_seller) || ISFILTERED(dim_issue_root_cause) || ISFILTERED(fact_orders), BLANK(), DIVIDE([GMV] - [Target GMV], [Target GMV]))",
+            "formatString": "0.0%",
+            "lineageTag": "653983f8-0c22-48b2-9c00-7c1780c92a90"
+          },
+          {
+            "name": "Delivered Orders MoM %",
+            "displayFolder": "01. Sales & Growth",
+            "expression": [
+              "VAR LatestMonth = MAX(dim_date[year_month])",
+              "VAR CurrentValue = CALCULATE([Delivered Orders], REMOVEFILTERS(dim_date), dim_date[year_month] = LatestMonth)",
+              "VAR PriorDates = CALCULATETABLE(DATEADD(dim_date[full_date], -1, MONTH), REMOVEFILTERS(dim_date), dim_date[year_month] = LatestMonth)",
+              "VAR PriorValue = CALCULATE([Delivered Orders], REMOVEFILTERS(dim_date), PriorDates)",
+              "RETURN DIVIDE(CurrentValue - PriorValue, PriorValue, 0)"
+            ],
+            "formatString": "0.0%",
+            "lineageTag": "3c85a759-825d-4a22-9bac-34c3ee025d8c"
+          },
+          {
+            "name": "Late Orders",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "CALCULATE([Delivered Orders], KEEPFILTERS(fact_orders[is_late_delivery] = TRUE()))",
+            "formatString": "#,0",
+            "lineageTag": "270fcd55-6f9c-4b9b-a704-2278f837a72f"
+          },
+          {
+            "name": "On-Time Delivery %",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "DIVIDE([Delivered Orders] - [Late Orders], [Delivered Orders], 0)",
+            "formatString": "0.0%",
+            "lineageTag": "79482bbc-f8d7-4e04-8a7a-96b183f4a79f"
+          },
+          {
+            "name": "Late Delivery %",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "DIVIDE([Late Orders], [Delivered Orders], 0)",
+            "formatString": "0.0%",
+            "lineageTag": "2074f59e-514a-4874-b792-8bc111653b97"
+          },
+          {
+            "name": "Avg Delay Days (Late)",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "CALCULATE(IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(AVERAGE(fact_orders[delay_days]), KEEPFILTERS(TREATAS(VALUES(fact_order_items[order_id]), fact_orders[order_id]))), AVERAGE(fact_orders[delay_days])), fact_orders[is_late_delivery] = TRUE())",
+            "formatString": "0.0",
+            "lineageTag": "d8b8172c-ae40-4048-98c5-ae6a0ee1d2bc"
+          },
+          {
+            "name": "Seller Late Dispatch %",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS(fact_order_items), fact_order_items[is_seller_late_dispatch] = TRUE()), COUNTROWS(fact_order_items), 0)",
+            "formatString": "0.0%",
+            "lineageTag": "e9e53526-d0e1-4830-a3dc-1f12ada8e7fd"
+          },
+          {
+            "name": "Freight Ratio %",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "DIVIDE([Total Freight], [GMV], 0)",
+            "formatString": "0.0%",
+            "lineageTag": "a11ad9e7-c3b0-45da-b072-771e57a4a31f"
+          },
+          {
+            "name": "Target On-Time Rate",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "AVERAGE(fact_monthly_targets[target_on_time_rate])",
+            "formatString": "0.0%",
+            "lineageTag": "6b37a3e5-d73b-472d-9bc6-d6cfe4cb1f55"
+          },
+          {
+            "name": "Avg Approval Days",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "DIVIDE(IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(AVERAGE(fact_orders[approval_hours]), KEEPFILTERS(TREATAS(VALUES(fact_order_items[order_id]), fact_orders[order_id]))), AVERAGE(fact_orders[approval_hours])), 24, 0)",
+            "formatString": "0.0",
+            "lineageTag": "a86fb002-ca15-4198-b258-5e41025c72a9"
+          },
+          {
+            "name": "Avg Seller Handover Days",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(AVERAGE(fact_orders[seller_handover_days]), KEEPFILTERS(TREATAS(VALUES(fact_order_items[order_id]), fact_orders[order_id]))), AVERAGE(fact_orders[seller_handover_days]))",
+            "formatString": "0.0",
+            "lineageTag": "915a12ad-e771-4bc3-bdfb-bdbc57ebf710"
+          },
+          {
+            "name": "Avg Carrier Transit Days",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(AVERAGE(fact_orders[carrier_transit_days]), KEEPFILTERS(TREATAS(VALUES(fact_order_items[order_id]), fact_orders[order_id]))), AVERAGE(fact_orders[carrier_transit_days]))",
+            "formatString": "0.0",
+            "lineageTag": "e8baed5f-27c5-4ca8-b138-9d29e6a6045a"
+          },
+          {
+            "name": "Stage Days",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "SWITCH(SELECTEDVALUE('Delivery Stage'[Stage]), \"Approval\", [Avg Approval Days], \"Seller handover\", [Avg Seller Handover Days], \"Carrier transit\", [Avg Carrier Transit Days])",
+            "formatString": "0.0",
+            "lineageTag": "57be245c-a7f3-47a3-a540-5b3fb99374c2"
+          },
+          {
+            "name": "Seller Order Volume",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "COALESCE(DISTINCTCOUNT(fact_order_items[order_id]), 0)",
+            "formatString": "#,0",
+            "lineageTag": "0ecc550a-c417-4add-adeb-db3446ce8cb3"
+          },
+          {
+            "name": "Seller GMV",
+            "displayFolder": "02. Operations & SLA",
+            "expression": "COALESCE(SUM(fact_order_items[price]), 0)",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "bf61f8e6-fddc-4d83-96d5-403f19ab011b"
+          },
+          {
+            "name": "Avg Review Score",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), CALCULATE(AVERAGE(fact_orders[review_score]), KEEPFILTERS(TREATAS(VALUES(fact_order_items[order_id]), fact_orders[order_id]))), AVERAGE(fact_orders[review_score]))",
+            "formatString": "0.00",
+            "lineageTag": "59757a0c-625a-446a-87c2-48e60da53e4a"
+          },
+          {
+            "name": "Target Avg Rating",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "AVERAGE(fact_monthly_targets[target_avg_rating])",
+            "formatString": "0.00",
+            "lineageTag": "1bed272c-9bfd-4cc9-9c67-6cb3fe6f0fad"
+          },
+          {
+            "name": "Low Rating Orders (1-2★)",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([Total Orders], KEEPFILTERS(fact_orders[is_low_rating] = TRUE()))",
+            "formatString": "#,0",
+            "lineageTag": "24654698-18ac-4573-99cd-f14748ef7809"
+          },
+          {
+            "name": "Rated Orders",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([Total Orders], KEEPFILTERS(NOT ISBLANK(fact_orders[review_score])))",
+            "formatString": "#,0",
+            "lineageTag": "e1085812-8494-45b8-a3bd-67e361c835a8"
+          },
+          {
+            "name": "Low Rating Rate %",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "DIVIDE([Low Rating Orders (1-2★)], [Rated Orders], 0)",
+            "formatString": "0.0%",
+            "lineageTag": "2558928d-4e6d-4091-9fc9-51b6cdc99714"
+          },
+          {
+            "name": "GMV at Risk (1-2★)",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([GMV], KEEPFILTERS(fact_orders[is_low_rating] = TRUE()))",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "aebd275c-98f1-4eb1-8ad0-f1a695c5b460"
+          },
+          {
+            "name": "GMV at Risk MoM %",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": [
+              "VAR LatestMonth = MAX(dim_date[year_month])",
+              "VAR CurrentValue = CALCULATE([GMV at Risk (1-2★)], REMOVEFILTERS(dim_date), dim_date[year_month] = LatestMonth)",
+              "VAR PriorDates = CALCULATETABLE(DATEADD(dim_date[full_date], -1, MONTH), REMOVEFILTERS(dim_date), dim_date[year_month] = LatestMonth)",
+              "VAR PriorValue = CALCULATE([GMV at Risk (1-2★)], REMOVEFILTERS(dim_date), PriorDates)",
+              "RETURN DIVIDE(CurrentValue - PriorValue, PriorValue, 0)"
+            ],
+            "formatString": "0.0%",
+            "lineageTag": "ac68e445-e3e3-4b63-87b8-e5ced79b56e9"
+          },
+          {
+            "name": "AI Eligible Reviews",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([Total Orders], KEEPFILTERS(fact_orders[has_review_comment] = TRUE()), KEEPFILTERS(fact_orders[review_score] IN {1, 2, 3}))",
+            "formatString": "#,0",
+            "lineageTag": "162a20e0-bfbb-44b2-8238-e758bc5eb754"
+          },
+          {
+            "name": "AI Classified Reviews",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([Total Orders], KEEPFILTERS(fact_orders[root_cause_key] <> \"not_classified\"))",
+            "formatString": "#,0",
+            "lineageTag": "44b07973-2b4f-4426-abd8-e4da7de46a3d"
+          },
+          {
+            "name": "AI Coverage %",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "DIVIDE([AI Classified Reviews], [AI Eligible Reviews], 0)",
+            "formatString": "0.0%",
+            "lineageTag": "f6ae184e-fa0d-4e43-bd01-7a084d8325a2"
+          },
+          {
+            "name": "GMV Impacted",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([GMV], KEEPFILTERS(fact_orders[root_cause_key] <> \"not_classified\"))",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "1ad246d0-5118-4188-9fcb-b71e4d833f08"
+          },
+          {
+            "name": "Low Rating Rate Late",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([Low Rating Rate %], fact_orders[is_late_delivery] = TRUE(), NOT ISBLANK(fact_orders[delay_days]))",
+            "formatString": "0.0%",
+            "lineageTag": "e0b9200a-2a2a-4c33-89d9-0d0320bbde04"
+          },
+          {
+            "name": "Low Rating Rate On-Time",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "CALCULATE([Low Rating Rate %], fact_orders[delay_bucket] = \"On-Time\")",
+            "formatString": "0.0%",
+            "lineageTag": "5dc886aa-3616-4c96-8830-e1cd24d3f01d"
+          },
+          {
+            "name": "Visible Review",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "IF([AI Classified Reviews] > 0, 1, BLANK())",
+            "formatString": "#,0",
+            "lineageTag": "fd25daf0-1320-4939-bccd-9d170cc47d9d"
+          },
+          {
+            "name": "Category GMV Rank",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "RANKX(ALLSELECTED(dim_product[category_name_en]), [GMV], , DESC, DENSE)",
+            "formatString": "#,0",
+            "lineageTag": "aa202506-1e76-486d-a4b4-ffc16c9b2579"
+          },
+          {
+            "name": "Category VoC Rank",
+            "displayFolder": "03. CX & AI VoC",
+            "expression": "RANKX(ALLSELECTED(dim_product[category_name_en]), CALCULATE([AI Classified Reviews], REMOVEFILTERS(dim_issue_root_cause)), , DESC, DENSE)",
+            "formatString": "#,0",
+            "lineageTag": "e3af585a-1530-41be-99e1-40a8d6da49b2"
+          },
+          {
+            "name": "Late Reduction % Value",
+            "displayFolder": "04. What-If Simulator",
+            "expression": "SELECTEDVALUE('Late Reduction %'[Percent], 0.20)",
+            "formatString": "0.0%",
+            "lineageTag": "0a0c2796-c2c6-40ad-9e3e-1f26bdbcd1a5"
+          },
+          {
+            "name": "Assumed Take-Rate % Value",
+            "displayFolder": "04. What-If Simulator",
+            "expression": "SELECTEDVALUE('Assumed Take-Rate %'[Percent], 0.12)",
+            "formatString": "0.0%",
+            "lineageTag": "4e3c1254-b4fd-43d1-9173-5491af9eaf92"
+          },
+          {
+            "name": "Prevented Low-Rating Orders",
+            "displayFolder": "04. What-If Simulator",
+            "expression": "[Late Orders] * [Late Reduction % Value] * ([Low Rating Rate Late] - [Low Rating Rate On-Time])",
+            "formatString": "#,0",
+            "lineageTag": "2b9f6ea3-5dbb-4d5d-9c9c-4d6bb215e6d3"
+          },
+          {
+            "name": "Protected GMV (At-Risk Avoided)",
+            "displayFolder": "04. What-If Simulator",
+            "expression": "[Prevented Low-Rating Orders] * [AOV]",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "a3b35bf9-060e-4bf8-a882-cbd3cf5a1c35"
+          },
+          {
+            "name": "Protected Marketplace Revenue (Est.)",
+            "displayFolder": "04. What-If Simulator",
+            "expression": "[Protected GMV (At-Risk Avoided)] * [Assumed Take-Rate % Value]",
+            "formatString": "\"R$ \"#,0.00",
+            "lineageTag": "73939459-9361-44f2-a9d2-69280f61afdd"
+          },
+          {
+            "name": "GMV vs Target Label",
+            "displayFolder": "05. Presentation",
+            "expression": "IF(ISBLANK([GMV vs Target %]), \"Benchmark at marketplace level\", FORMAT([GMV vs Target %], \"+0.0%;-0.0%;0.0%\") & \" vs target\")",
+            "lineageTag": "353daee7-f40c-4c26-bd60-ae214d0deef2"
+          },
+          {
+            "name": "Delivered MoM Label",
+            "displayFolder": "05. Presentation",
+            "expression": "FORMAT([Delivered Orders MoM %], \"+0.0%;-0.0%;0.0%\") & \" latest month MoM\"",
+            "lineageTag": "4a027090-1396-4fa5-8fe1-598a3e0024ab"
+          },
+          {
+            "name": "SLA Target Label",
+            "displayFolder": "05. Presentation",
+            "expression": "\"Target \" & FORMAT([Target On-Time Rate], \"0%\")",
+            "lineageTag": "c2ff6eba-b48f-4c62-b018-81581ad8b9f5"
+          },
+          {
+            "name": "Rating Target Label",
+            "displayFolder": "05. Presentation",
+            "expression": "\"Target \" & FORMAT([Target Avg Rating], \"0.00\")",
+            "lineageTag": "ce738c83-596e-49f1-8270-9cb259b27a5b"
+          },
+          {
+            "name": "Risk MoM Label",
+            "displayFolder": "05. Presentation",
+            "expression": "FORMAT([GMV at Risk MoM %], \"+0.0%;-0.0%;0.0%\") & \" latest month MoM\"",
+            "lineageTag": "a68f501f-1620-4309-b1f0-0508abb8cc72"
+          },
+          {
+            "name": "SLA Status Color",
+            "displayFolder": "05. Presentation",
+            "expression": "IF([On-Time Delivery %] < [Target On-Time Rate], \"#DC2626\", \"#16A34A\")",
+            "lineageTag": "22b6d088-d954-4717-98e5-0e49ba3c271e"
+          },
+          {
+            "name": "Category Risk Color",
+            "displayFolder": "05. Presentation",
+            "expression": "IF([Low Rating Rate %] >= CALCULATE([Low Rating Rate %], ALLSELECTED(dim_product[category_name_en])), \"#DC2626\", \"#1E3A5F\")",
+            "lineageTag": "0e21695d-e915-4c61-933a-f5c696851f18"
+          },
+          {
+            "name": "Sales Trend Title",
+            "displayFolder": "05. Presentation",
+            "expression": "\"Monthly sales and delivery | \" & MIN(dim_date[year_month]) & \" to \" & MAX(dim_date[year_month])",
+            "lineageTag": "ce0f8b12-0fdb-4d1c-b7f0-7eb3fea82d08"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Measures",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [Anchor=Int64.Type], {{0}})",
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

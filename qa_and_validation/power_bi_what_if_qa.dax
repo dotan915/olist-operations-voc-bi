@@ -1,0 +1,39 @@
+EVALUATE
+VAR Scenarios =
+    DATATABLE (
+        "sort_order", INTEGER,
+        "scenario", STRING,
+        "requested_reduction_pct", INTEGER,
+        "requested_take_rate_pct", INTEGER,
+        {
+            { 1, "Zero reduction", 0, 12 },
+            { 2, "Default", 20, 12 },
+            { 3, "Maximum reduction", 50, 12 },
+            { 4, "Minimum take rate", 20, 8 },
+            { 5, "Maximum take rate", 20, 20 }
+        }
+    )
+VAR ReductionOptions = COUNTROWS ( 'Late Reduction %' )
+VAR TakeRateOptions = COUNTROWS ( 'Assumed Take-Rate %' )
+RETURN
+    GENERATE (
+        Scenarios,
+        VAR Reduction = CURRENCY ( [requested_reduction_pct] / 100 )
+        VAR TakeRate = CURRENCY ( [requested_take_rate_pct] / 100 )
+        RETURN
+            CALCULATETABLE (
+                ROW (
+                    "reduction_choices", ReductionOptions,
+                    "take_rate_choices", TakeRateOptions,
+                    "selected_reduction_pct", 100 * [Late Reduction % Value],
+                    "selected_take_rate_pct", 100 * [Assumed Take-Rate % Value],
+                    "low_ratings_avoided", [Prevented Low-Rating Orders],
+                    "protected_gmv", [Protected GMV (At-Risk Avoided)],
+                    "estimated_platform_revenue", [Protected Marketplace Revenue (Est.)]
+                ),
+                dim_date[is_complete_analysis_window] = TRUE (),
+                'Late Reduction %'[Percent] = Reduction,
+                'Assumed Take-Rate %'[Percent] = TakeRate
+            )
+    )
+ORDER BY [sort_order]

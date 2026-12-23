@@ -1,0 +1,36 @@
+EVALUATE
+VAR Scopes =
+    DATATABLE (
+        "sort_order", INTEGER,
+        "scope", STRING,
+        "slice_month", STRING,
+        {
+            { 1, "2017-01 to 2018-08", "" },
+            { 2, "2017-11", "2017-11" },
+            { 3, "2018-03", "2018-03" }
+        }
+    )
+RETURN
+    GENERATE (
+        Scopes,
+        VAR SliceMonth = [slice_month]
+        RETURN
+            CALCULATETABLE (
+                ROW (
+                    "total_orders", [Total Orders],
+                    "delivered_orders", [Delivered Orders],
+                    "gmv", [GMV],
+                    "total_freight", [Total Freight],
+                    "on_time_delivery_rate", [On-Time Delivery %],
+                    "avg_review_score", [Avg Review Score],
+                    "low_rating_rate", [Low Rating Rate %],
+                    "ai_classified_reviews", [AI Classified Reviews]
+                ),
+                FILTER (
+                    ALL ( dim_date ),
+                    dim_date[is_complete_analysis_window]
+                        && ( SliceMonth = "" || dim_date[year_month] = SliceMonth )
+                )
+            )
+    )
+ORDER BY [sort_order]

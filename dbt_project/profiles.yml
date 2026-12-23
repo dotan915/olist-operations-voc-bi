@@ -1,0 +1,13 @@
+olist_bi:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PG_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('PG_PORT', '55432') | int }}"
+      dbname: "{{ env_var('PG_DB', 'olist_bi') }}"
+      user: "{{ env_var('PG_USER') }}"
+      password: "{{ env_var('PG_PASSWORD') }}"
+      schema: marts
+      threads: 4
+      connect_timeout: 10

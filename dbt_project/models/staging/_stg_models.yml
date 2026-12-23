@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: One row per order.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+  - name: stg_order_items
+    description: One row per order line.
+    columns:
+      - name: order_item_sk
+        data_tests: [not_null, unique]
+  - name: stg_order_payments
+    description: One row per payment sequence.
+  - name: stg_order_reviews
+    description: Latest review per order.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+  - name: stg_customers
+    description: One record per customer_id.
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+  - name: stg_sellers
+    description: One record per seller.
+    columns:
+      - name: seller_id
+        data_tests: [not_null, unique]
+  - name: stg_products
+    description: One record per product.
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+  - name: stg_category_translation
+    description: One translation per Portuguese category.
+    columns:
+      - name: product_category_name
+        data_tests: [not_null, unique]
+  - name: stg_geolocation
+    description: One record per five-digit ZIP prefix.
+    columns:
+      - name: geolocation_zip_code_prefix
+        data_tests: [not_null, unique]

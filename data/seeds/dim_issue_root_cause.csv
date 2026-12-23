@@ -1,0 +1,9 @@
+root_cause_key,root_cause_label,owner_department
+delivery_delay,Delivery Delay / Not Received,Logistics
+wrong_or_missing_item,Wrong or Missing Item,Fulfillment/Warehouse
+damaged_or_packaging,Damaged / Poor Packaging,Packaging/Logistics
+product_quality_mismatch,Quality / Description Mismatch,Merchandising/QC
+cancellation_or_refund,Cancellation / Refund Issue,Finance/Payments
+seller_or_cs_issue,Seller / Customer Support,Customer Support
+other_or_generic_negative,Generic Negative / Other,Unclassified
+not_classified,Not Classified,Unclassified

@@ -1,0 +1,75 @@
+{
+  "provider": "gemini",
+  "models": {
+    "gemini/gemini-4-hydrogen": 150
+  },
+  "thinking_level": "low",
+  "sample_count": 150,
+  "accuracy": 0.98,
+  "macro_f1": 0.9715843155443996,
+  "error_count": 3,
+  "elapsed_seconds": 172.92,
+  "usage": {
+    "api_responses": 11,
+    "input_tokens": 25849,
+    "cached_input_tokens": 0,
+    "output_tokens": 15251
+  },
+  "classification_report": {
+    "delivery_delay": {
+      "precision": 1.0,
+      "recall": 0.9811320754716981,
+      "f1-score": 0.9904761904761905,
+      "support": 53.0
+    },
+    "wrong_or_missing_item": {
+      "precision": 0.9393939393939394,
+      "recall": 1.0,
+      "f1-score": 0.96875,
+      "support": 31.0
+    },
+    "damaged_or_packaging": {
+      "precision": 1.0,
+      "recall": 0.9090909090909091,
+      "f1-score": 0.9523809523809523,
+      "support": 11.0
+    },
+    "product_quality_mismatch": {
+      "precision": 0.9615384615384616,
+      "recall": 1.0,
+      "f1-score": 0.9803921568627451,
+      "support": 25.0
+    },
+    "cancellation_or_refund": {
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.9090909090909091,
+      "support": 6.0
+    },
+    "seller_or_cs_issue": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 7.0
+    },
+    "other_or_generic_negative": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 17.0
+    },
+    "accuracy": 0.98,
+    "macro avg": {
+      "precision": 0.9858474858474858,
+      "recall": 0.9605080454137057,
+      "f1-score": 0.9715843155443996,
+      "support": 150.0
+    },
+    "weighted avg": {
+      "precision": 0.9810644910644911,
+      "recall": 0.98,
+      "f1-score": 0.979780186316951,
+      "support": 150.0
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "resumed_provider": "checkpoint_publish_only",
+  "reviews_by_response_model": {
+    "deepseek-v4-pro": 6900,
+    "gemini/gemini-4-hydrogen": 2115,
+    "gemini/gemini-helium": 825,
+    "gemini/gemini-3.5-flash-lite": 4535
+  },
+  "prompt_version": "v2",
+  "batch_size": 15,
+  "eligible_reviews": 14375,
+  "loaded_reviews": 14375,
+  "batches": 959,
+  "usage": {
+    "api_responses": 1039,
+    "input_tokens": 1985640,
+    "cached_input_tokens": 464640,
+    "output_tokens": 1379552,
+    "uncached_input_tokens": 1521000,
+    "total_tokens": 3365192
+  }
+}

@@ -1,0 +1,37 @@
+name: olist_bi
+version: "1.0.0"
+config-version: 2
+profile: olist_bi
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["../data/seeds"]
+clean-targets: ["target", "dbt_packages"]
+
+on-run-start:
+  - "{{ ensure_ai_review_enrichment() }}"
+
+models:
+  olist_bi:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  olist_bi:
+    +schema: marts
+    monthly_targets:
+      +alias: fact_monthly_targets
+      +column_types:
+        year_month: text
+        target_date_key: integer
+        target_gmv: numeric(14,2)
+        target_on_time_rate: numeric(5,4)
+        target_avg_rating: numeric(3,2)

@@ -1,0 +1,73 @@
+{
+  "provider": "groq",
+  "models": {
+    "openai/gpt-oss-20b": 150
+  },
+  "sample_count": 150,
+  "accuracy": 0.8866666666666667,
+  "macro_f1": 0.8328875139799509,
+  "classification_report": {
+    "delivery_delay": {
+      "precision": 0.9803921568627451,
+      "recall": 0.9433962264150944,
+      "f1-score": 0.9615384615384616,
+      "support": 53.0
+    },
+    "wrong_or_missing_item": {
+      "precision": 0.8108108108108109,
+      "recall": 0.967741935483871,
+      "f1-score": 0.8823529411764706,
+      "support": 31.0
+    },
+    "damaged_or_packaging": {
+      "precision": 0.8461538461538461,
+      "recall": 1.0,
+      "f1-score": 0.9166666666666666,
+      "support": 11.0
+    },
+    "product_quality_mismatch": {
+      "precision": 1.0,
+      "recall": 0.68,
+      "f1-score": 0.8095238095238095,
+      "support": 25.0
+    },
+    "cancellation_or_refund": {
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1-score": 0.6,
+      "support": 6.0
+    },
+    "seller_or_cs_issue": {
+      "precision": 0.6363636363636364,
+      "recall": 1.0,
+      "f1-score": 0.7777777777777778,
+      "support": 7.0
+    },
+    "other_or_generic_negative": {
+      "precision": 0.8823529411764706,
+      "recall": 0.8823529411764706,
+      "f1-score": 0.8823529411764706,
+      "support": 17.0
+    },
+    "accuracy": 0.8866666666666667,
+    "macro avg": {
+      "precision": 0.8437247701953586,
+      "recall": 0.8533558718679196,
+      "f1-score": 0.8328875139799509,
+      "support": 150.0
+    },
+    "weighted avg": {
+      "precision": 0.9023877147406559,
+      "recall": 0.8866666666666667,
+      "f1-score": 0.8845356843592136,
+      "support": 150.0
+    }
+  },
+  "error_count": 17,
+  "usage": {
+    "api_responses": 11,
+    "input_tokens": 20743,
+    "cached_input_tokens": 4096,
+    "output_tokens": 18013
+  }
+}
